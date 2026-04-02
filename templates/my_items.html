@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Items — Campus L&F</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="{{ url_for('dashboard') }}" class="brand">
+    <div class="brand-icon">🎒</div>
+    <span class="brand-name">Campus <span>L&amp;F</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('search') }}">Search</a>
+    <a href="{{ url_for('my_items') }}" class="active">My Items</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-avatar">{{ current_user.username[0] }}</div>
+    <span class="nav-username">{{ current_user.username }}</span>
+    <a href="{{ url_for('logout') }}" class="btn btn-logout">Logout</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  <div class="flash-wrap">
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+{% endwith %}
+
+<div class="container">
+
+  <div class="page-header">
+    <div>
+      <h1>My Items</h1>
+      <p>All your lost reports, found submissions, and claim requests.</p>
+    </div>
+    <div class="page-header-actions">
+      <a href="{{ url_for('report_lost') }}" class="btn btn-ghost btn-sm">+ Lost</a>
+      <a href="{{ url_for('report_found') }}" class="btn btn-primary btn-sm">+ Found</a>
+    </div>
+  </div>
+
+  <!-- My Lost Reports -->
+  <div class="card" style="margin-bottom: 1.25rem; animation: fadeUp 0.4s ease;">
+    <div class="section-header">
+      <div class="section-title">
+        😟 My Lost Reports
+        <span class="section-count">{{ lost|length }}</span>
+      </div>
+      <a href="{{ url_for('report_lost') }}" class="btn btn-ghost btn-sm">+ Add</a>
+    </div>
+    {% if lost %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th><th>Category</th><th>Location</th><th>Date Lost</th><th>Status</th><th>Reported</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in lost %}
+          <tr>
+            <td style="font-weight:600;">{{ item.item_name }}</td>
+            <td style="color:var(--text2); font-size:0.82rem;">{{ item.category or '—' }}</td>
+            <td style="color:var(--text2); font-size:0.82rem;">{{ item.location or '—' }}</td>
+            <td style="color:var(--text2); font-size:0.82rem;">{{ item.date_lost or '—' }}</td>
+            <td><span class="badge badge-{{ item.status }}">{{ item.status }}</span></td>
+            <td style="color:var(--text3); font-size:0.78rem;">{{ item.created_at[:10] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty">
+        <div class="empty-icon">📭</div>
+        <p>You haven't reported any lost items yet.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Items I Found -->
+  <div class="card" style="margin-bottom: 1.25rem; animation: fadeUp 0.5s ease;">
+    <div class="section-header">
+      <div class="section-title">
+        🎁 Items I Found
+        <span class="section-count">{{ found|length }}</span>
+      </div>
+      <a href="{{ url_for('report_found') }}" class="btn btn-ghost btn-sm">+ Add</a>
+    </div>
+    {% if found %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th><th>Category</th><th>Found At</th><th>Date Found</th><th>Status</th><th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in found %}
+          <tr>
+            <td style="font-weight:600;">{{ item.item_name }}</td>
+            <td style="color:var(--text2); font-size:0.82rem;">{{ item.category or '—' }}</td>
+            <td style="color:var(--text2); font-size:0.82rem;">{{ item.location_found or '—' }}</td>
+            <td style="color:var(--text2); font-size:0.82rem;">{{ item.date_found or '—' }}</td>
+            <td><span class="badge badge-{{ item.status }}">{{ item.status }}</span></td>
+            <td style="color:var(--text3); font-size:0.78rem;">{{ item.created_at[:10] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty">
+        <div class="empty-icon">📭</div>
+        <p>You haven't submitted any found items yet.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- My Claims -->
+  <div class="card" style="animation: fadeUp 0.6s ease;">
+    <div class="section-header">
+      <div class="section-title">
+        📋 My Claim Requests
+        <span class="section-count">{{ claims|length }}</span>
+      </div>
+    </div>
+    {% if claims %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item Claimed</th><th>My Message</th><th>Status</th><th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for claim in claims %}
+          <tr>
+            <td style="font-weight:600;">{{ claim.item_name }}</td>
+            <td style="color:var(--text2); font-size:0.82rem; max-width:280px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              {{ claim.message }}
+            </td>
+            <td><span class="badge badge-{{ claim.status }}">{{ claim.status }}</span></td>
+            <td style="color:var(--text3); font-size:0.78rem;">{{ claim.created_at[:10] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty">
+        <div class="empty-icon">📭</div>
+        <p>You haven't submitted any claims yet.</p>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+</body>
+</html>

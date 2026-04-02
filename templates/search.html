@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search — Campus L&F</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="{{ url_for('dashboard') }}" class="brand">
+    <div class="brand-icon">🎒</div>
+    <span class="brand-name">Campus <span>L&amp;F</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('search') }}" class="active">Search</a>
+    <a href="{{ url_for('my_items') }}">My Items</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-avatar">{{ current_user.username[0] }}</div>
+    <span class="nav-username">{{ current_user.username }}</span>
+    <a href="{{ url_for('logout') }}" class="btn btn-logout">Logout</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div class="page-header">
+    <div>
+      <h1>Search Items</h1>
+      <p>Browse lost and found reports from across campus.</p>
+    </div>
+    <div class="page-header-actions">
+      <a href="{{ url_for('report_lost') }}" class="btn btn-ghost btn-sm">+ Lost</a>
+      <a href="{{ url_for('report_found') }}" class="btn btn-primary btn-sm">+ Found</a>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-hero">
+    <form method="GET">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" name="q" value="{{ query }}" placeholder="Search by item name, description, or location...">
+      </div>
+      <div class="filter-row">
+        <select name="category">
+          <option value="">All Categories</option>
+          <option {% if category=='Electronics' %}selected{% endif %}>Electronics</option>
+          <option {% if category=='Clothing' %}selected{% endif %}>Clothing</option>
+          <option {% if category=='Books / Notes' %}selected{% endif %}>Books / Notes</option>
+          <option {% if category=='ID / Cards' %}selected{% endif %}>ID / Cards</option>
+          <option {% if category=='Bag / Backpack' %}selected{% endif %}>Bag / Backpack</option>
+          <option {% if category=='Keys' %}selected{% endif %}>Keys</option>
+          <option {% if category=='Jewellery' %}selected{% endif %}>Jewellery</option>
+          <option {% if category=='Sports Equipment' %}selected{% endif %}>Sports Equipment</option>
+          <option {% if category=='Other' %}selected{% endif %}>Other</option>
+        </select>
+        <select name="type">
+          <option value="all"  {% if item_type=='all'   %}selected{% endif %}>Lost &amp; Found</option>
+          <option value="lost" {% if item_type=='lost'  %}selected{% endif %}>Lost Only</option>
+          <option value="found"{% if item_type=='found' %}selected{% endif %}>Found Only</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Search</button>
+      </div>
+    </form>
+  </div>
+
+  {% if query or category %}
+
+    <!-- Lost Items Section -->
+    {% if item_type in ('lost', 'all') %}
+    <div class="results-section">
+      <div class="results-label">
+        😟 Lost Items
+        <span class="count">{{ lost_items | length }}</span>
+      </div>
+      {% if lost_items %}
+      <div class="results-grid">
+        {% for lost_item in lost_items %}
+        <div class="item-card">
+          {% if lost_item.image_path %}
+            <img class="item-card-img"
+                 src="{{ url_for('uploaded_file', filename=lost_item.image_path) }}"
+                 alt="{{ lost_item.item_name }}">
+          {% else %}
+            <div class="item-card-placeholder">😟</div>
+          {% endif %}
+          <div class="item-card-body">
+            <div class="item-card-cat">{{ lost_item.category or 'Uncategorised' }}</div>
+            <h3>{{ lost_item.item_name }}</h3>
+            <div class="item-card-meta">
+              <p>📍 {{ lost_item.location or 'Location unknown' }}</p>
+              <p>📅 {{ lost_item.date_lost or 'Date unknown' }}</p>
+              <p>👤 {{ lost_item.username }}</p>
+            </div>
+          </div>
+          <div class="item-card-footer">
+            <span class="badge badge-{{ lost_item.status }}">{{ lost_item.status }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <div class="empty">
+          <div class="empty-icon">🔍</div>
+          <p>No lost items matched your search.</p>
+        </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Found Items Section -->
+    {% if item_type in ('found', 'all') %}
+    <div class="results-section">
+      <div class="results-label">
+        🎁 Found Items
+        <span class="count">{{ found_items | length }}</span>
+      </div>
+      {% if found_items %}
+      <div class="results-grid">
+        {% for found_item in found_items %}
+        <div class="item-card">
+          {% if found_item.image_path %}
+            <img class="item-card-img"
+                 src="{{ url_for('uploaded_file', filename=found_item.image_path) }}"
+                 alt="{{ found_item.item_name }}">
+          {% else %}
+            <div class="item-card-placeholder">🎁</div>
+          {% endif %}
+          <div class="item-card-body">
+            <div class="item-card-cat">{{ found_item.category or 'Uncategorised' }}</div>
+            <h3>{{ found_item.item_name }}</h3>
+            <div class="item-card-meta">
+              <p>📍 {{ found_item.location_found or 'Location unknown' }}</p>
+              <p>📅 {{ found_item.date_found or 'Date unknown' }}</p>
+              <p>👤 {{ found_item.username }}</p>
+            </div>
+          </div>
+          <div class="item-card-footer">
+            <span class="badge badge-{{ found_item.status }}">{{ found_item.status }}</span>
+            {% if found_item.status == 'unclaimed' %}
+              <a href="{{ url_for('claim', found_id=found_item.id) }}" class="btn btn-primary btn-sm">Claim →</a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <div class="empty">
+          <div class="empty-icon">🔍</div>
+          <p>No found items matched your search.</p>
+        </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  {% else %}
+    <div class="empty" style="margin-top: 5rem;">
+      <div class="empty-icon">🔎</div>
+      <p>Type a keyword above to search for lost or found items across campus.</p>
+    </div>
+  {% endif %}
+
+</div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Found Item — Campus L&F</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="{{ url_for('dashboard') }}" class="brand">
+    <div class="brand-icon">🎒</div>
+    <span class="brand-name">Campus <span>L&amp;F</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('search') }}">Search</a>
+    <a href="{{ url_for('my_items') }}">My Items</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-avatar">{{ current_user.username[0] }}</div>
+    <span class="nav-username">{{ current_user.username }}</span>
+    <a href="{{ url_for('logout') }}" class="btn btn-logout">Logout</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  <div class="flash-wrap">
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+{% endwith %}
+
+<div class="container form-page">
+  <div class="form-card">
+
+    <div class="form-header">
+      <div class="form-header-icon">🎁</div>
+      <h1>Report a Found Item</h1>
+      <p>Help someone reunite with their belongings. Good karma guaranteed. 🙌</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+
+      <div class="form-section-label">Item Details</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Item Name *</label>
+          <input type="text" name="item_name" placeholder="e.g. Black Umbrella" required>
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select name="category" required>
+            <option value="">Select a category</option>
+            <option>Electronics</option>
+            <option>Clothing</option>
+            <option>Books / Notes</option>
+            <option>ID / Cards</option>
+            <option>Bag / Backpack</option>
+            <option>Keys</option>
+            <option>Jewellery</option>
+            <option>Sports Equipment</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" placeholder="Colour, brand, any identifying marks or text visible..."></textarea>
+      </div>
+
+      <div class="form-section-label">Where & When</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Where did you find it? *</label>
+          <input type="text" name="location_found" placeholder="e.g. Canteen near Block A" required>
+        </div>
+        <div class="form-group">
+          <label>Date Found</label>
+          <input type="date" name="date_found">
+        </div>
+      </div>
+
+      <div class="form-section-label">Photo</div>
+      <div class="form-group">
+        <div class="file-zone">
+          <input type="file" name="image" accept="image/*">
+          <div class="file-zone-icon">📷</div>
+          <div class="file-zone-text"><span>Click to upload</span> or drag and drop</div>
+          <div class="file-zone-hint">PNG, JPG, GIF up to 5MB</div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg">Submit Found Report</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+
+    </form>
+  </div>
+</div>
+</body>
+</html>

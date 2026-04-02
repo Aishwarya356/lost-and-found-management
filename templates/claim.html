@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claim Item — Campus L&F</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="{{ url_for('dashboard') }}" class="brand">
+    <div class="brand-icon">🎒</div>
+    <span class="brand-name">Campus <span>L&amp;F</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('search') }}" class="active">Search</a>
+    <a href="{{ url_for('my_items') }}">My Items</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-avatar">{{ current_user.username[0] }}</div>
+    <span class="nav-username">{{ current_user.username }}</span>
+    <a href="{{ url_for('logout') }}" class="btn btn-logout">Logout</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  <div class="flash-wrap">
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+{% endwith %}
+
+<div class="container form-page">
+  <div class="form-card">
+
+    <div class="form-header">
+      <div class="form-header-icon">📋</div>
+      <h1>Submit a Claim</h1>
+      <p>Describe something only the true owner would know to verify your claim.</p>
+    </div>
+
+    <!-- Item Preview -->
+    <div class="item-preview">
+      {% if item.image_path %}
+        <img class="item-preview-img" src="{{ url_for('uploaded_file', filename=item.image_path) }}" alt="{{ item.item_name }}">
+      {% else %}
+        <div class="item-preview-placeholder">🎁</div>
+      {% endif %}
+      <div class="item-preview-info">
+        <h3>{{ item.item_name }}</h3>
+        <p>📍 Found at: {{ item.location_found or 'Unknown' }}</p>
+        <p>📅 Date found: {{ item.date_found or 'Unknown' }}</p>
+        <p>🏷️ Category: {{ item.category or '—' }}</p>
+        {% if item.description %}<p>📝 {{ item.description }}</p>{% endif %}
+      </div>
+    </div>
+
+    <form method="POST">
+      <div class="form-group">
+        <label>Proof of Ownership *</label>
+        <textarea name="message" rows="5"
+          placeholder="Describe a specific detail only the true owner would know — e.g. 'There's a sticker of a dog on the back', 'Serial number ends in 4821', 'My name is written inside the cover'..."
+          required></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg">Submit Claim</button>
+        <a href="{{ url_for('search') }}" class="btn btn-ghost">Back to Search</a>
+      </div>
+    </form>
+
+  </div>
+</div>
+</body>
+</html>

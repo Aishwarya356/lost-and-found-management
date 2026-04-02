@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Campus Lost & Found</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="{{ url_for('dashboard') }}" class="brand">
+    <div class="brand-icon">🎒</div>
+    <span class="brand-name">Campus <span>L&amp;F</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
+    <a href="{{ url_for('search') }}">Search</a>
+    <a href="{{ url_for('my_items') }}">My Items</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-avatar">{{ current_user.username[0] }}</div>
+    <span class="nav-username">{{ current_user.username }}</span>
+    <a href="{{ url_for('logout') }}" class="btn btn-logout">Logout</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  <div class="flash-wrap">
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+{% endwith %}
+
+<div class="container">
+
+  <div class="page-header">
+    <div>
+      <h1>Overview</h1>
+      <p>Welcome back, <strong>{{ current_user.username }}</strong> — here's what's happening on campus.</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card lost">
+      <div class="stat-glow"></div>
+      <div class="stat-top">
+        <div class="stat-icon">🔍</div>
+      </div>
+      <div class="stat-val">{{ lost_count }}</div>
+      <div class="stat-label">Open Lost Reports</div>
+    </div>
+    <div class="stat-card found">
+      <div class="stat-glow"></div>
+      <div class="stat-top">
+        <div class="stat-icon">📦</div>
+      </div>
+      <div class="stat-val">{{ found_count }}</div>
+      <div class="stat-label">Unclaimed Found Items</div>
+    </div>
+    <div class="stat-card claimed">
+      <div class="stat-glow"></div>
+      <div class="stat-top">
+        <div class="stat-icon">✅</div>
+      </div>
+      <div class="stat-val">{{ claimed_count }}</div>
+      <div class="stat-label">Items Reunited</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="action-grid">
+    <a href="{{ url_for('report_lost') }}" class="action-btn">
+      <div class="action-icon">😟</div>
+      Report Lost Item
+    </a>
+    <a href="{{ url_for('report_found') }}" class="action-btn">
+      <div class="action-icon">🎁</div>
+      Report Found Item
+    </a>
+    <a href="{{ url_for('search') }}" class="action-btn">
+      <div class="action-icon">🔎</div>
+      Search Items
+    </a>
+    <a href="{{ url_for('my_items') }}" class="action-btn">
+      <div class="action-icon">📋</div>
+      My Items &amp; Claims
+    </a>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="two-col">
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Recent Lost Reports</div>
+      <div class="table-wrap">
+        {% if recent_lost %}
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th><th>Category</th><th>By</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in recent_lost %}
+            <tr>
+              <td style="font-weight:600;">{{ item.item_name }}</td>
+              <td style="color:var(--text2); font-size:0.82rem;">{{ item.category or '—' }}</td>
+              <td style="color:var(--text2); font-size:0.82rem;">{{ item.username }}</td>
+              <td><span class="badge badge-{{ item.status }}">{{ item.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+          <div class="empty">
+            <div class="empty-icon">📭</div>
+            <p>No lost reports yet.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Recent Found Items</div>
+      <div class="table-wrap">
+        {% if recent_found %}
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th><th>Category</th><th>By</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in recent_found %}
+            <tr>
+              <td style="font-weight:600;">{{ item.item_name }}</td>
+              <td style="color:var(--text2); font-size:0.82rem;">{{ item.category or '—' }}</td>
+              <td style="color:var(--text2); font-size:0.82rem;">{{ item.username }}</td>
+              <td><span class="badge badge-{{ item.status }}">{{ item.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+          <div class="empty">
+            <div class="empty-icon">📭</div>
+            <p>No found items yet.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
